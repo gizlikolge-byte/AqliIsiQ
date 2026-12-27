@@ -1,0 +1,36 @@
+name: Build Aqli IsiQ APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Java setup
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle setup
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Extract project
+        run: |
+          unzip AqliIshiqAndroid_Source.zip
+          cd AqliIshiqAndroid
+          gradle :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AqliIsiQ-APK
+          path: AqliIshiqAndroid/app/build/outputs/apk/debug/app-debug.apk
